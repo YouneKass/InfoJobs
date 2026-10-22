@@ -22,7 +22,7 @@ app.get('/health', (req, res) => {
   })
 })
 
-app.get('/get-jobs', (req, res) => {
+app.get('/jobs', (req, res) => {
   const { text, title, level, limit = DEFAULT.LIMIT_PAGINATION, technology, offset = DEFAULT.LIMIT_OFFSET } = req.query
 
   let filteredJobs = jobs
@@ -48,7 +48,8 @@ app.get('/get-jobs', (req, res) => {
   return res.json(paginatedJobs)
 })
 
-app.get('/get-single-job/:id', (req, res) => {
+//Idempotente: porque el sistema queda igual si llamas varias veces
+app.get('/jobs/:id', (req, res) => {
   const { id } = req.params
 
   const idNumber = Number(id)
@@ -56,6 +57,28 @@ app.get('/get-single-job/:id', (req, res) => {
   return res.json({
     job: { id: idNumber, title: `Job with id ${id}` }
   })
+})
+
+app.post('/jobs', (req, res) => {
+
+  //TODO
+})
+
+//Reemplazar un recurso completo
+app.put('/jobs/:id', (req, res) => {
+
+  //TODO
+})
+
+//Actualizar parcialmente un recurso
+app.patch('/jobs/:id', (req, res) => {
+
+  //TODO
+})
+
+app.delete('/\jobs/:id', (req, res) => {
+  
+  //TODO
 })
 
 //Opcional -> /acd o /abcd
