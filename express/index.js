@@ -1,7 +1,8 @@
 import express from 'express'
 import jobs from './jobs.json' with { type: 'json' } 
+import { DEFAULT } from './config.js'
 
-const PORT = process.env.PORT ?? 1234
+const PORT = process.env.PORT ?? DEFAULT.PORT
 const app = express()
 
 app.use((req, res, next) => {
@@ -22,7 +23,7 @@ app.get('/health', (req, res) => {
 })
 
 app.get('/get-jobs', (req, res) => {
-  const { text, title, level, limit, technology, offset } = req.query
+  const { text, title, level, limit = DEFAULT.LIMIT_PAGINATION, technology, offset = DEFAULT.LIMIT_OFFSET } = req.query
 
   let filteredJobs = jobs
 
@@ -39,7 +40,12 @@ app.get('/get-jobs', (req, res) => {
     )
   }
 
-  return res.json(fileredJobs)
+  const limitNumber = Number(limit)
+  const offsetNumber = Number(offset)
+
+  const paginatedJobs = filteredJobs.slice(offsetNumber, offsetNumber + limitNumber)
+
+  return res.json(paginatedJobs)
 })
 
 app.get('/get-single-job/:id', (req, res) => {
