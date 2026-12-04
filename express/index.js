@@ -59,25 +59,22 @@ app.get('/jobs/:id', (req, res) => {
   })
 })
 
+//No es un Idempotente
 app.post('/jobs', (req, res) => {
-
   //TODO
 })
 
 //Reemplazar un recurso completo
 app.put('/jobs/:id', (req, res) => {
-
   //TODO
 })
 
 //Actualizar parcialmente un recurso
 app.patch('/jobs/:id', (req, res) => {
-
   //TODO
 })
 
-app.delete('/\jobs/:id', (req, res) => {
-  
+app.delete('/jobs/:id', (req, res) => {
   //TODO
 })
 
