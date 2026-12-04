@@ -22,6 +22,8 @@ app.get('/health', (req, res) => {
   })
 })
 
+// CRUD: Create, Read, Update, Delete
+
 app.get('/jobs', (req, res) => {
   const { text, title, level, limit = DEFAULT.LIMIT_PAGINATION, technology, offset = DEFAULT.LIMIT_OFFSET } = req.query
 
@@ -52,11 +54,13 @@ app.get('/jobs', (req, res) => {
 app.get('/jobs/:id', (req, res) => {
   const { id } = req.params
 
-  const idNumber = Number(id)
+  const job = jobs.find(job => job.id === id)
 
-  return res.json({
-    job: { id: idNumber, title: `Job with id ${id}` }
-  })
+  if (!job) {
+    return res.status(404).json({ error: 'Job not found' })
+  }
+
+  return res.json(job)
 })
 
 //No es un Idempotente
