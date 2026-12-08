@@ -1,9 +1,30 @@
 import express from 'express'
+import cors from 'cors'
+
 import jobs from './jobs.json' with { type: 'json' } 
 import { DEFAULT } from './config.js'
 
 const PORT = process.env.PORT ?? DEFAULT.PORT
 const app = express()
+
+const ACCEPTED_ORIGINS = [
+  'http://localhost:3000',
+  'http://localhost:5173',
+  'https://midu.dev'
+]
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (ACCEPTED_ORIGINS.includes(origin)) {
+        return callback(null, true)
+      }
+      return callback(new Error('Origen no permitido'))
+    }
+  })
+)
+
+app.use(express.json())
 
 app.use((req, res, next) => {
   const timeString = new Date().toLocaleTimeString()
@@ -47,7 +68,7 @@ app.get('/jobs', (req, res) => {
 
   const paginatedJobs = filteredJobs.slice(offsetNumber, offsetNumber + limitNumber)
 
-  return res.json(paginatedJobs)
+  return res.json({ data: paginatedJobs, total: filteredJobs.length, limit: limitNumber, offset: offsetNumber })
 })
 
 //Idempotente: porque el sistema queda igual si llamas varias veces
@@ -65,7 +86,19 @@ app.get('/jobs/:id', (req, res) => {
 
 //No es un Idempotente
 app.post('/jobs', (req, res) => {
-  //TODO
+  const { titulo, empresa, ubicacion, data } = req.body
+
+  const newJob = {
+    id: crypto.randomUUID(),
+    titulo,
+    empresa,
+    ubicacion,
+    data
+  }
+
+  jobs.push(newJob) // lo haremos en una base de datos con un INSERT
+
+  return res.status(201).json(newJob)
 })
 
 //Reemplazar un recurso completo
